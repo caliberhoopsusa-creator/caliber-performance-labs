@@ -1,5 +1,36 @@
 # Platform sweep, 2026-10-27
 
+## Status (end of 2026-10-27)
+
+Operator chose **core only**. Done and committed:
+
+- Recruiting's five always 403 routes fixed (`24815f5`).
+- Core surface behind `ENABLE_PLAYER_EXTRAS`, off by default (`8792e9b`).
+  A player reaches Card, Board, Log, Recruiting (and colleges), their profile
+  page (`/players/:id`, the only profile editor), grade-pending, roster,
+  pricing and legal. All in the CALIBER shell; Recruiting is in the nav.
+  The other 29 routes redirect home. Dead `/shop` link removed from the
+  profile's inventory tab.
+- Auth check retries, and shows a retry screen instead of the landing
+  (`917519f`).
+- Pricing error state; legal pages drop the public nav when signed in
+  (`55ebb80`).
+
+Re-swept after: 14 core routes in the CALIBER shell, 0 forbidden responses,
+29 extras redirect home.
+
+Still open:
+- Recruiting, the profile page, pricing and legal are SIGNAL styled inside the
+  CALIBER shell. Next: port Recruiting and build a CALIBER profile editor.
+- The Log form redesign (copy and styling are coach facing).
+- An unknown URL renders the SIGNAL 404 page with SIGNAL chrome.
+- Server APIs behind the extras flag are still reachable directly; only the
+  pages are hidden.
+- The test suite's cleanup deletes every player named `Test%` in the live DB.
+  Useful for test players, dangerous for a real player with that name.
+
+---
+
 Goal set by the operator: **a clean platform that is functional.** No
 deadline (the Nike beta was dropped).
 

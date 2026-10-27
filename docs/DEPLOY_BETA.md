@@ -75,6 +75,8 @@ makes it a player-first demo rather than a half-built four-role app.
 | `VITE_ENABLE_COACH_PRODUCT` | `false` |
 | `VITE_ENABLE_RECRUITER_PRODUCT` | `false` |
 | `VITE_ENABLE_GUARDIAN_PRODUCT` | `false` |
+| `ENABLE_PLAYER_EXTRAS` | `false` (unset is off). The SIGNAL era player pages, see `docs/PLATFORM_SWEEP.md`. |
+| `VITE_ENABLE_PLAYER_EXTRAS` | `false`. Client half; baked in at build time like the others. |
 
 Only the exact string `true` enables a product. Anything else, including
 unset, fails closed. So a missing variable cannot accidentally expose a coach
