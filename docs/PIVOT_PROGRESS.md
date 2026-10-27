@@ -803,7 +803,32 @@ is the same trap the card renderer just fell into.
 
 ---
 
-# RESUME HERE (2026-09-29)
+# RESUME HERE (2026-10-27)
+
+Work is on `main` now (the branch was merged in `51ebd3e`; Replit deploys
+from `main`). `105936a` fixed items 1 and 2 from the list below:
+
+- Signup asks for a name (`shared/playerName.ts`, used by the form and the
+  profile route). The route used to accept a whitespace only name.
+- `/grade-pending` no longer claims film grading or 24 hours, and its unwired
+  "Get notified" button is gone. It links to Log (`/analyze`) and the board.
+  Phone help no longer promises a text: there is no SMS sender anywhere.
+
+Gate: `npm run check` clean, 25 files, 392 passed, 2 skipped. Bundle built
+and booted; DEPLOY_BETA checks pass. Signup checked visually at 390x844.
+`/grade-pending` was NOT checked visually (needs a signed in player).
+
+Still open:
+- **The landing still promises "Upload a clip. Get your Caliber Grade in 24
+  hours."** (`landingCopy.ts` subhead, howItWorks steps 1 and 2.) Same false
+  claim; it needs a product decision, not a copy swap.
+- `/fonts/neue-machina-700.woff2` is missing from `client/public/fonts`, so
+  the display face falls back. It existed before this change.
+- Operator DB cleanup: player 1262 (from 2026-09-29) and player 1264, a blank
+  name row a test created on 2026-10-27 before the fix.
+- Player 3's photo; the rest of the copy audit; Section 8.
+
+# Previous checkpoint (2026-09-29)
 
 ## State
 
