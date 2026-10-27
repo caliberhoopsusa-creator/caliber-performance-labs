@@ -123,6 +123,9 @@ function Silhouette({ tier }: { tier: RarityTier }) {
   );
 }
 
+/** Keeps the primary action on the first screen of a 390x844 phone. */
+const SILHOUETTE_MAX_WIDTH = 240;
+
 const button: React.CSSProperties = {
   display: "block",
   textAlign: "center",
@@ -143,11 +146,14 @@ export default function GradePending({ tier = "rookie" }: GradePendingProps) {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: 24,
-        padding: "32px 20px 64px",
+        gap: 20,
+        padding: "20px 20px 64px",
       }}
     >
-      <div style={{ width: "100%", maxWidth: 360 }}>
+      {/* Narrower than the real card on purpose. At 360 the silhouette was
+          595px tall and pushed "Log a game" below the fold on a 390x844
+          phone, so a new player saw a blank card and no next step. */}
+      <div style={{ width: "100%", maxWidth: SILHOUETTE_MAX_WIDTH }}>
         <Silhouette tier={tier} />
       </div>
 

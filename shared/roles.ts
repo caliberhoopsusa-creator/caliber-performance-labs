@@ -234,6 +234,9 @@ const CALIBER_SHELL_ROUTES: readonly string[] = [
   "/leaderboard",
   "/players/:id/caliber",
   "/roster",
+  /* Log. The landing and /grade-pending both send a new player here to get a
+     grade, so it is the demo path's main action. */
+  "/analyze",
 ];
 
 /**

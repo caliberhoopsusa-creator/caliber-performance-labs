@@ -122,13 +122,17 @@ describe("usesCaliberShell", () => {
       "/players/42/caliber",
       "/roster",
       "/leaderboard?class=2027",
+      /* Log. The landing and /grade-pending both send a new player here, so
+         it is the demo path's main action, not an unported page. */
+      "/analyze",
+      "/analyze?source=video_analysis",
     ]) {
       expect(usesCaliberShell("player", path)).toBe(true);
     }
   });
 
   it("keeps the SIGNAL shell on pages that have not been ported", () => {
-    for (const path of ["/players/42", "/players/42/card", "/community", "/analyze", "/recruiting"]) {
+    for (const path of ["/players/42", "/players/42/card", "/community", "/recruiting"]) {
       expect(usesCaliberShell("player", path)).toBe(false);
     }
   });
