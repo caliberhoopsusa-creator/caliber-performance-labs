@@ -196,3 +196,66 @@ describe("the player surface is untouched by the flags", () => {
     expect([200, 401, 404]).toContain(res.status);
   });
 });
+
+/* ------------------------------------------------ player core surface */
+
+/**
+ * "A clean platform that is functional" (operator, 2026-10-27): a player sees
+ * the core CALIBER surface only. Everything else a player could reach (about
+ * 35 SIGNAL era pages, see docs/PLATFORM_SWEEP.md) sits behind
+ * ENABLE_PLAYER_EXTRAS. Nothing is deleted, and other roles are unaffected.
+ */
+describe("player extras flag", () => {
+  const COACH_ON_EXTRAS_OFF = { ...ALL_PRODUCTS_DISABLED, ENABLE_COACH_PRODUCT: true };
+
+  const PLAYER_CORE = [
+    "/", "/analyze", "/leaderboard", "/players/42/caliber", "/grade-pending",
+    "/roster", "/recruiting", "/recruiting?tab=schools", "/colleges/7",
+    "/players/42",
+    "/pricing", "/privacy", "/terms",
+  ];
+
+  const PLAYER_EXTRAS = [
+    "/analytics", "/challenges", "/compare", "/grading", "/team-comparison",
+    "/performance", "/workouts", "/schedule", "/players",
+    "/highlights", "/reel-builder", "/canvas", "/report-card", "/video",
+    "/scout", "/teams", "/leagues", "/leagues/3", "/whos-watching",
+    "/recruiter-directory", "/transfer-portal", "/community", "/feed",
+    "/newsfeed", "/stories", "/social-hub", "/discover/highlights",
+    "/players/42/card", "/reels/42",
+  ];
+
+  it("is off when unset, like every other flag", () => {
+    expect(readFlags({}).ENABLE_PLAYER_EXTRAS).toBe(false);
+    expect(readFlags({ VITE_ENABLE_PLAYER_EXTRAS: "true" }, "VITE_").ENABLE_PLAYER_EXTRAS).toBe(true);
+  });
+
+  it("keeps the core surface open to a player with extras off", () => {
+    for (const path of PLAYER_CORE) {
+      expect([path, canAccessRoute("player", path, ALL_PRODUCTS_DISABLED)]).toEqual([path, true]);
+    }
+  });
+
+  it("closes every extra page to a player with extras off", () => {
+    for (const path of PLAYER_EXTRAS) {
+      expect([path, canAccessRoute("player", path, ALL_PRODUCTS_DISABLED)]).toEqual([path, false]);
+    }
+  });
+
+  it("reopens the extra pages to a player when the flag is on", () => {
+    const flags = { ...ALL_PRODUCTS_DISABLED, ENABLE_PLAYER_EXTRAS: true };
+    for (const path of PLAYER_EXTRAS) {
+      expect([path, canAccessRoute("player", path, flags)]).toEqual([path, true]);
+    }
+  });
+
+  it("does not change what a coach can reach", () => {
+    for (const path of ["/analytics", "/players", "/players/42/card", "/community", "/video", "/report-card"]) {
+      expect([path, canAccessRoute("coach", path, COACH_ON_EXTRAS_OFF)]).toEqual([path, true]);
+    }
+  });
+
+  it("still lets a switched off role reach its fallback home", () => {
+    expect(canAccessRoute("recruiter", DISABLED_PRODUCT_HOME, ALL_PRODUCTS_DISABLED)).toBe(true);
+  });
+});

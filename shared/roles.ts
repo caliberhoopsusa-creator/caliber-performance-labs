@@ -47,6 +47,23 @@ const SHARED_ROUTES: readonly string[] = [
   "/pricing",
   "/privacy",
   "/terms",
+  "/players/:id/caliber",
+  "/grade-pending",
+  /* Named right after profile completion. Shared because every role that can
+     hold a player profile can build a roster (pivot Section 7). */
+  "/roster",
+  /* "/debug" is deliberately NOT here. It dumps database connectivity and
+     query state, which is internal diagnostics, not a player surface. It was
+     reachable by every signed in account. Reach it from the admin console
+     instead (ADMIN_PASSWORD, separate port). */
+];
+
+/**
+ * Shared, but SIGNAL era. Every role except the player keeps them; a player
+ * reaches them only with ENABLE_PLAYER_EXTRAS on. `/community` must stay
+ * reachable for other roles: it is DISABLED_PRODUCT_HOME.
+ */
+const SHARED_EXTRA_ROUTES: readonly string[] = [
   "/community",
   "/feed",
   "/newsfeed",
@@ -54,16 +71,25 @@ const SHARED_ROUTES: readonly string[] = [
   "/social-hub",
   "/discover/highlights",
   "/players/:id/card",
-  "/players/:id/caliber",
-  "/grade-pending",
-  /* Named right after profile completion. Shared because every role that can
-     hold a player profile can build a roster (pivot Section 7). */
-  "/roster",
   "/reels/:playerId",
-  /* "/debug" is deliberately NOT here. It dumps database connectivity and
-     query state, which is internal diagnostics, not a player surface. It was
-     reachable by every signed in account. Reach it from the admin console
-     instead (ADMIN_PASSWORD, separate port). */
+];
+
+/**
+ * The player's core surface: always on, whatever the flags say. Recruiting is
+ * here because it is the one SIGNAL area kept for players (operator decision,
+ * 2026-10-27); it is due to be ported to CALIBER.
+ */
+const PLAYER_CORE_ROUTES: readonly string[] = [
+  "/",
+  "/analyze",
+  "/leaderboard",
+  "/recruiting",
+  "/college-recruiting",
+  "/camps-showcases",
+  "/colleges/:id",
+  /* The only place a player can edit their profile or upload a photo, and
+     Recruiting links to it. SIGNAL styled; stays until a CALIBER editor exists. */
+  "/players/:id",
 ];
 
 /**
@@ -74,12 +100,12 @@ const SHARED_ROUTES: readonly string[] = [
  * page must opt a role in explicitly rather than leaking by omission.
  */
 export const ROLE_ROUTE_ACCESS: Record<UserRole, readonly string[]> = {
+  /* Core plus the extras. canAccessRoute drops the extras for a player while
+     ENABLE_PLAYER_EXTRAS is off. */
   player: [
-    "/",
-    "/analyze",
+    ...PLAYER_CORE_ROUTES,
     "/analytics",
     "/challenges",
-    "/leaderboard",
     "/compare",
     "/grading",
     "/team-comparison",
@@ -87,7 +113,6 @@ export const ROLE_ROUTE_ACCESS: Record<UserRole, readonly string[]> = {
     "/workouts",
     "/schedule",
     "/players",
-    "/players/:id",
     "/highlights",
     "/reel-builder",
     "/canvas",
@@ -97,10 +122,6 @@ export const ROLE_ROUTE_ACCESS: Record<UserRole, readonly string[]> = {
     "/teams",
     "/leagues",
     "/leagues/:id",
-    "/recruiting",
-    "/college-recruiting",
-    "/camps-showcases",
-    "/colleges/:id",
     "/whos-watching",
     "/recruiter-directory",
     "/transfer-portal",
@@ -185,10 +206,18 @@ export function canAccessRoute(
   flags: FeatureFlags = ALL_PRODUCTS_DISABLED,
 ): boolean {
   const pathname = path.split("?")[0].split("#")[0] || "/";
-  if (SHARED_ROUTES.some((pattern) => matchesPattern(pattern, pathname))) return true;
+  const matches = (patterns: readonly string[]) =>
+    patterns.some((pattern) => matchesPattern(pattern, pathname));
+
+  if (matches(SHARED_ROUTES)) return true;
+
+  // A player without extras gets the core surface and nothing else.
+  if (role === "player" && !flags.ENABLE_PLAYER_EXTRAS) return matches(PLAYER_CORE_ROUTES);
+
+  if (matches(SHARED_EXTRA_ROUTES)) return true;
   // A role whose product is switched off keeps only the shared routes.
   if (!isRoleEnabled(role, flags)) return false;
-  return ROLE_ROUTE_ACCESS[role].some((pattern) => matchesPattern(pattern, pathname));
+  return matches(ROLE_ROUTE_ACCESS[role]);
 }
 
 /**
@@ -214,7 +243,7 @@ export function roleHome(
  */
 export function isKnownRoute(path: string): boolean {
   const pathname = path.split("?")[0].split("#")[0] || "/";
-  if (SHARED_ROUTES.some((pattern) => matchesPattern(pattern, pathname))) return true;
+  if ([...SHARED_ROUTES, ...SHARED_EXTRA_ROUTES].some((pattern) => matchesPattern(pattern, pathname))) return true;
   return USER_ROLES.some((role) =>
     ROLE_ROUTE_ACCESS[role].some((pattern) => matchesPattern(pattern, pathname)),
   );
@@ -237,6 +266,17 @@ const CALIBER_SHELL_ROUTES: readonly string[] = [
   /* Log. The landing and /grade-pending both send a new player here to get a
      grade, so it is the demo path's main action. */
   "/analyze",
+  /* The rest of the core player surface. These pages are still SIGNAL styled
+     inside, but the SIGNAL bar around them links to pages a player can no
+     longer reach (ENABLE_PLAYER_EXTRAS), so they get the CALIBER nav. */
+  "/recruiting",
+  "/college-recruiting",
+  "/camps-showcases",
+  "/colleges/:id",
+  "/players/:id",
+  "/pricing",
+  "/privacy",
+  "/terms",
 ];
 
 /**

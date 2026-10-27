@@ -22,6 +22,10 @@ export const PRODUCT_FLAGS = [
   "ENABLE_COACH_PRODUCT",
   "ENABLE_RECRUITER_PRODUCT",
   "ENABLE_GUARDIAN_PRODUCT",
+  /* Not a role product. Gates the SIGNAL era pages a player could reach
+     besides the core CALIBER surface (docs/PLATFORM_SWEEP.md). Off: a player
+     sees Card, Board, Log, Recruiting and account pages only. */
+  "ENABLE_PLAYER_EXTRAS",
 ] as const;
 
 export type ProductFlag = (typeof PRODUCT_FLAGS)[number];
@@ -33,6 +37,7 @@ export const ALL_PRODUCTS_DISABLED: FeatureFlags = {
   ENABLE_COACH_PRODUCT: false,
   ENABLE_RECRUITER_PRODUCT: false,
   ENABLE_GUARDIAN_PRODUCT: false,
+  ENABLE_PLAYER_EXTRAS: false,
 };
 
 /**
@@ -65,6 +70,7 @@ export function readFlags(env: Record<string, unknown>, prefix = ""): FeatureFla
     ENABLE_COACH_PRODUCT: parseFlagValue(env[`${prefix}ENABLE_COACH_PRODUCT`]),
     ENABLE_RECRUITER_PRODUCT: parseFlagValue(env[`${prefix}ENABLE_RECRUITER_PRODUCT`]),
     ENABLE_GUARDIAN_PRODUCT: parseFlagValue(env[`${prefix}ENABLE_GUARDIAN_PRODUCT`]),
+    ENABLE_PLAYER_EXTRAS: parseFlagValue(env[`${prefix}ENABLE_PLAYER_EXTRAS`]),
   };
 }
 

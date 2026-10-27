@@ -21,6 +21,8 @@ const LINKS = [
   { href: "/", label: "Card" },
   { href: "/leaderboard", label: "Board" },
   { href: "/analyze", label: "Log" },
+  /* The one SIGNAL area kept on the core player surface (2026-10-27). */
+  { href: "/recruiting", label: "Recruiting" },
 ] as const;
 
 const linkBase: React.CSSProperties = {

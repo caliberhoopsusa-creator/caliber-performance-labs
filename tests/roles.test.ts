@@ -18,6 +18,7 @@ const ALL_ON: FeatureFlags = {
   ENABLE_COACH_PRODUCT: true,
   ENABLE_RECRUITER_PRODUCT: true,
   ENABLE_GUARDIAN_PRODUCT: true,
+  ENABLE_PLAYER_EXTRAS: true,
 };
 
 describe("canAccessRoute", () => {
@@ -85,6 +86,10 @@ describe("isKnownRoute", () => {
     expect(isKnownRoute("/family")).toBe(true);
     expect(isKnownRoute("/recruiter")).toBe(true);
     expect(isKnownRoute("/pricing")).toBe(true);
+    // Shared but behind the player extras flag: still a known page, so a
+    // player is redirected home rather than shown a 404.
+    expect(isKnownRoute("/community")).toBe(true);
+    expect(isKnownRoute("/players/42/card")).toBe(true);
   });
 
   it("does not recognise a typo, so it can still render a 404", () => {
@@ -126,13 +131,25 @@ describe("usesCaliberShell", () => {
          it is the demo path's main action, not an unported page. */
       "/analyze",
       "/analyze?source=video_analysis",
+      /* The rest of the core player surface (operator decision 2026-10-27):
+         SIGNAL styled pages, but in the CALIBER shell so a player never sees
+         the SIGNAL bar, whose links now lead to hidden pages. */
+      "/recruiting",
+      "/recruiting?tab=schools",
+      "/college-recruiting",
+      "/camps-showcases",
+      "/colleges/7",
+      "/players/42",
+      "/pricing",
+      "/privacy",
+      "/terms",
     ]) {
       expect(usesCaliberShell("player", path)).toBe(true);
     }
   });
 
   it("keeps the SIGNAL shell on pages that have not been ported", () => {
-    for (const path of ["/players/42", "/players/42/card", "/community", "/recruiting"]) {
+    for (const path of ["/players/42/card", "/community", "/analytics", "/highlights"]) {
       expect(usesCaliberShell("player", path)).toBe(false);
     }
   });

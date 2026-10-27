@@ -16,8 +16,8 @@ export const landingCopy = {
   h1: "What's your Caliber?",
 
   /* Used to read "Upload a clip. Get your Caliber Grade in 24 hours." Film
-     analysis is behind a subscription and returns in minutes, not 24 hours, so
-     the free beta leads with the thing every player can do: log a game. */
+     analysis is paid, returns in minutes, and is not on the core player
+     surface, so the landing leads with the thing every player can do. */
   subhead: "Log a game. Get your Caliber Grade on the spot. See where you stack up.",
 
   primaryCta: "Get my grade",
@@ -40,9 +40,10 @@ export const landingCopy = {
     steps: [
       {
         title: "Log a game",
-        /* Film upload is real (/api/analyze-video) but paid, and capped at
-           50MB, so it is named as the subscriber option and as a short clip. */
-        body: "Enter your stats from the game, or upload a short clip if you subscribe.",
+        /* Clip upload (/video) used to be named here as the subscriber
+           option. It is behind ENABLE_PLAYER_EXTRAS since the core only
+           decision (2026-10-27), so the landing promises logging only. */
+        body: "Enter your stats from the game. Takes about a minute.",
       },
       {
         title: "Get graded",

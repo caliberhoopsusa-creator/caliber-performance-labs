@@ -166,7 +166,8 @@ export default function AnalyzeGame() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Link href="/players" className="-ml-2 p-2 text-muted-foreground transition-colors hover:text-foreground" data-testid="link-back">
+                {/* The roster is a coach page; a player goes back to their card. */}
+                <Link href={isCoach ? "/players" : "/"} className="-ml-2 p-2 text-muted-foreground transition-colors hover:text-foreground" data-testid="link-back">
                   <ArrowLeft className="w-5 h-5" />
                 </Link>
                 <SectionEyebrow as="span">Performance Analysis</SectionEyebrow>

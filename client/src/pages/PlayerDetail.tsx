@@ -320,11 +320,9 @@ function InventorySection() {
         <EmptyState
           icon={Package}
           title="No items yet"
-          description="Visit the shop to purchase themes, skins, and more with your coins!"
-          action={{
-            label: "Go to Shop",
-            href: "/shop",
-          }}
+          /* Used to link to /shop, which has no route and 404'd. The shop is
+             not on the core player surface (docs/PLATFORM_SWEEP.md). */
+          description="Items you earn will show up here."
         />
       ) : (
         <div className="space-y-8">
@@ -1861,6 +1859,11 @@ export default function PlayerDetail() {
   const { mutate: updatePlayer, isPending: isUpdating } = useUpdatePlayer();
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
+  /* The roster is a coach page. With player extras off a player cannot reach
+     it, so every "back" on this page sends them to their card instead. */
+  const isPlayerViewer = user?.role === "player";
+  const backHref = isPlayerViewer ? "/" : "/players";
+  const backLabel = isPlayerViewer ? "Back to card" : "Back to Players";
   const { getProfileSkinStyle, getBadgeStyle, getEffectConfig, equippedProfileSkin, equippedEffect, equippedBadgeStyle, equippedTheme } = useEquippedItems();
   const { themeName } = useTheme();
   const [location, navigate] = useLocation();
@@ -2160,9 +2163,9 @@ export default function PlayerDetail() {
   if (error) {
     return (
       <div className="space-y-6 pb-20">
-        <Link href="/players">
+        <Link href={backHref}>
           <Button variant="ghost" className="gap-2 text-muted-foreground" data-testid="button-back-error">
-            <ArrowLeft className="w-4 h-4" /> Back to Players
+            <ArrowLeft className="w-4 h-4" /> {backLabel}
           </Button>
         </Link>
         <Card className="p-8 text-center">
@@ -2188,9 +2191,9 @@ export default function PlayerDetail() {
   if (!player) {
     return (
       <div className="space-y-6 pb-20">
-        <Link href="/players">
+        <Link href={backHref}>
           <Button variant="ghost" className="gap-2 text-muted-foreground" data-testid="button-back-not-found">
-            <ArrowLeft className="w-4 h-4" /> Back to Players
+            <ArrowLeft className="w-4 h-4" /> {backLabel}
           </Button>
         </Link>
         <Card className="p-8 text-center">
@@ -2203,8 +2206,8 @@ export default function PlayerDetail() {
               <p className="text-muted-foreground mb-4">
                 This player profile doesn't exist or has been removed.
               </p>
-              <Link href="/players">
-                <Button>View All Players</Button>
+              <Link href={backHref}>
+                <Button>{isPlayerViewer ? backLabel : "View All Players"}</Button>
               </Link>
             </div>
           </div>
@@ -2328,8 +2331,8 @@ export default function PlayerDetail() {
 
   return (
     <div className="space-y-6 animate-fade-in pb-20 w-full">
-      <Link href="/players" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors duration-200 uppercase tracking-wider animate-fade-up delay-100">
-        <ArrowLeft className="w-4 h-4" /> Back to Roster
+      <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors duration-200 uppercase tracking-wider animate-fade-up delay-100">
+        <ArrowLeft className="w-4 h-4" /> {isPlayerViewer ? backLabel : "Back to Roster"}
       </Link>
       
       <motion.div 
