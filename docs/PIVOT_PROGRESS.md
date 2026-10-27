@@ -818,6 +818,22 @@ Gate: `npm run check` clean, 25 files, 392 passed, 2 skipped. Bundle built
 and booted; DEPLOY_BETA checks pass. Signup checked visually at 390x844.
 `/grade-pending` was NOT checked visually (needs a signed in player).
 
+Walked as a test player 2026-10-27 (signup, /grade-pending, Log, card,
+board at 390x844). Fixed in `c4ed34b` and `d9f053b`: Log now in the CALIBER
+shell; grade-pending CTA above the fold; made shots no longer zeroed when
+typed before attempted (every left to right entry lost them); report date
+and default date use the local day; "See my card" after logging.
+
+Found on the walk, NOT fixed:
+- Log form copy and styling are SIGNAL and coach facing ("Game analysis",
+  "AI-powered report card", "Coach's notes", "Generate report card"). Player
+  picker shows "Name (#)" with an empty jersey.
+- Report "Upload highlight video" says max 100MB; check against the server.
+- Board tie break: an A+ with 1 game ranks above an A+ with 6.
+- Board logs a React duplicate key warning.
+- Test player 1262 is #1 on the live board. Cleanup SQL covers 1262, 1264
+  and 1321 (the walkthrough player).
+
 Still open:
 - Landing: done in the next commit. Operator chose "both, log first": lead
   with logging a game, name clip upload as the subscriber option. Also fixed
