@@ -859,8 +859,7 @@ Sections 1 to 7 are DONE. **Section 8 (the one metric) is NOT started.**
 
 ## The deadline
 
-A beta has to be up for a **Nike application**. `docs/DEPLOY_BETA.md` is the
-runbook.
+None. The Nike application beta was dropped on 2026-10-27.
 
 ## Done 2026-09-29: SIGNAL chrome stripped from the demo path (`aa0a0ad`)
 
