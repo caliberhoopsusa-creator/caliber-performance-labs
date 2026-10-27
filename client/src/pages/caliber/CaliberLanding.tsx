@@ -5,7 +5,7 @@
  *
  * Replaces the SIGNAL era "THE CALL" scrollytelling at `/`. That page told a
  * cinematic story about being noticed; this one shows a player the thing they
- * came for and asks for a clip. The hero is the actual card component, not a
+ * came for and asks them to log a game. The hero is the actual card component, not a
  * picture of one, so what a visitor sees is what they get.
  *
  * Every word lives in ./landingCopy so copy review is a one file diff.
@@ -139,7 +139,7 @@ export default function CaliberLanding() {
           background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
         }
         .cal-wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-        .cal-hero { display: grid; gap: 32px; padding: 32px 0 64px; }
+        .cal-hero { display: grid; gap: 32px; padding-block: 32px 64px; }
         /* Mobile: the card sits ABOVE the copy, because the card is the thing
            worth scrolling for. Desktop moves it to the right of the copy. */
         .cal-hero-card { width: 100%; max-width: 340px; justify-self: center; order: -1; }
@@ -150,7 +150,7 @@ export default function CaliberLanding() {
           .cal-hero {
             grid-template-columns: 1.1fr 0.9fr;
             align-items: center;
-            padding: 64px 0 96px;
+            padding-block: 64px 96px;
           }
           .cal-hero-copy { order: 1; }
           .cal-hero-card { order: 2; justify-self: end; }
@@ -207,7 +207,7 @@ export default function CaliberLanding() {
         </section>
 
         {/* ------------------------------------------------- shared card examples */}
-        <section className="cal-wrap" style={{ padding: "48px 0" }}>
+        <section className="cal-wrap" style={{ paddingBlock: "48px" }}>
           <p style={{ ...micro, margin: "0 0 8px" }}>{landingCopy.shareSection.eyebrow}</p>
           <h2 style={{ ...display, fontSize: 32, margin: "0 0 32px", textWrap: "balance" }}>
             {landingCopy.shareSection.heading}
@@ -226,7 +226,7 @@ export default function CaliberLanding() {
         </section>
 
         {/* ------------------------------------------------------- how it works */}
-        <section className="cal-wrap" style={{ padding: "48px 0" }}>
+        <section className="cal-wrap" style={{ paddingBlock: "48px" }}>
           <p style={{ ...micro, margin: "0 0 24px" }}>{landingCopy.howItWorks.eyebrow}</p>
           <ol className="cal-steps" style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {landingCopy.howItWorks.steps.map((step, i) => (
@@ -245,7 +245,7 @@ export default function CaliberLanding() {
         </section>
 
         {/* ---------------------------------------------------- founding class */}
-        <section className="cal-wrap" style={{ padding: "48px 0 64px" }}>
+        <section className="cal-wrap" style={{ paddingBlock: "48px 64px" }}>
           <div
             style={{
               border: `1px solid ${color.chalkStrong}`,
@@ -271,7 +271,9 @@ export default function CaliberLanding() {
         className="cal-wrap"
         style={{
           borderTop: `1px solid ${color.chalk}`,
-          padding: "24px 0 48px",
+          /* paddingBlock, not padding: the shorthand zeroed .cal-wrap's
+             20px side gutter, so every section touched the screen edge. */
+          paddingBlock: "24px 48px",
           display: "flex",
           flexWrap: "wrap",
           gap: 16,

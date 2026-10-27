@@ -15,13 +15,16 @@ export const landingCopy = {
   /** The single H1. No variants, by decision. */
   h1: "What's your Caliber?",
 
-  subhead: "Upload a clip. Get your Caliber Grade in 24 hours. See where you stack up.",
+  /* Used to read "Upload a clip. Get your Caliber Grade in 24 hours." Film
+     analysis is behind a subscription and returns in minutes, not 24 hours, so
+     the free beta leads with the thing every player can do: log a game. */
+  subhead: "Log a game. Get your Caliber Grade on the spot. See where you stack up.",
 
   primaryCta: "Get my grade",
 
   /** Paid ad and SEO line. Deliberately NOT the H1. */
   metaDescription:
-    "The credit score for basketball players. Upload a clip, get your Caliber Grade, see where you stack up.",
+    "The credit score for basketball players. Log a game, get your Caliber Grade, see where you stack up.",
 
   pageTitle: "Caliber",
 
@@ -36,12 +39,14 @@ export const landingCopy = {
     eyebrow: "How it works",
     steps: [
       {
-        title: "Upload clip",
-        body: "One game, one highlight, or a full film. Phone footage is fine.",
+        title: "Log a game",
+        /* Film upload is real (/api/analyze-video) but paid, and capped at
+           50MB, so it is named as the subscriber option and as a short clip. */
+        body: "Enter your stats from the game, or upload a short clip if you subscribe.",
       },
       {
         title: "Get graded",
-        body: "Your Caliber Grade lands within 24 hours, built from what you actually did.",
+        body: "Your Caliber Grade is calculated the moment you save, built from what you actually did.",
       },
       {
         title: "Share your card",
