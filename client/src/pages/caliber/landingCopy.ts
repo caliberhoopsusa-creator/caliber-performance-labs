@@ -142,14 +142,16 @@ export const shareExamples = [
 /** Sign up, Section 4B. Under 20 seconds on a phone. */
 export const signupCopy = {
   heading: "Get your Caliber Grade",
-  subhead: "Five things. Takes about twenty seconds.",
+  subhead: "Takes about twenty seconds.",
 
   fields: {
+    name: "Name",
+    nameHelp: "This is the name printed on your card.",
     position: "Position",
     classYear: "Class year",
     school: "School",
     phone: "Phone number",
-    phoneHelp: "We text your grade when it lands. Nothing else.",
+    phoneHelp: "Private. It never appears on your card.",
     dateOfBirth: "Date of birth",
     dateOfBirthHelp: "We use this to check you are 13 or older.",
     email: "Email",
@@ -163,16 +165,23 @@ export const signupCopy = {
   errors: {
     under13: "You need to be 13 or older to make an account. Ask a parent or guardian to get in touch.",
     missingDob: "Please add your date of birth.",
+    invalidName: "Use the name you go by, with at least one letter.",
     generic: "Something went wrong. Please try again.",
   },
 } as const;
 
-/** The state a player lands in immediately after sign up. */
+/**
+ * The state a player lands in immediately after sign up.
+ *
+ * This used to say "We are grading your film now" and "lands in 24 hours".
+ * Neither was true: there is no film at sign up, no SMS sender exists, and a
+ * grade is calculated the moment a game is logged. So the page now points at
+ * the one action that actually produces a grade.
+ */
 export const gradePendingCopy = {
-  heading: "Your Caliber lands in 24 hours",
-  body: "We are grading your film now. You will get a text the moment it is ready.",
-  primaryCta: "Get notified",
-  ctaDone: "You're on the list",
-  secondary: "Upload another clip",
+  heading: "Your card is one game away",
+  body: "Log your stats from one game and your Caliber Grade is calculated on the spot.",
+  primaryCta: "Log a game",
+  secondary: "See the board",
   silhouetteLabel: "Grade pending",
 } as const;

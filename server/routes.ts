@@ -10,6 +10,7 @@ import { calculateAIRating, calculateProjection, type GameStats, type PlayerMetr
 import type { Sport } from "@shared/sports-config";
 import { normalizePosition, positionGroup, normalizePositionList, BASKETBALL_POSITIONS } from "@shared/sports-config";
 import { ROLE_LABELS, USER_ROLES, type UserRole } from "@shared/roles";
+import { normalizePlayerName, MAX_PLAYER_NAME_LENGTH } from "@shared/playerName";
 import { GoogleGenAI } from "@google/genai";
 import multer from "multer";
 import fs from "fs";
@@ -2298,7 +2299,20 @@ export async function registerRoutes(
       }
       
       const input = z.object({
-        name: z.string().min(1),
+        /* Shared with the sign up form (shared/playerName.ts). The name is the
+           biggest type on the card, so blank or digit only names are refused
+           here too, not only in the form. */
+        name: z.string().transform((value, ctx) => {
+          const name = normalizePlayerName(value);
+          if (name === null) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: `Name must include a letter and be ${MAX_PLAYER_NAME_LENGTH} characters or fewer`,
+            });
+            return z.NEVER;
+          }
+          return name;
+        }),
         sport: z.enum(['basketball']).default('basketball'),
         position: z.string().min(1),
         height: z.string().optional(),

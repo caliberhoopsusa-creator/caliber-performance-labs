@@ -6,8 +6,10 @@
  * claim a dark role either.
  *
  * Field order is fixed by the brief: position, class year, school, phone, date
- * of birth. Email and password follow because an account still needs them; they
- * are last so the five things a player actually cares about come first.
+ * of birth, with name ahead of them because it is the biggest type on the card
+ * (it used to be the email prefix, so cards read like `jdoe2009`). Email and
+ * password follow because an account still needs them; they are last so the
+ * things a player actually cares about come first.
  *
  * Target is under twenty seconds on a phone, which is why there is one screen,
  * no stepper, and position is a tap rather than a dropdown.
@@ -17,6 +19,7 @@ import { Link, useLocation } from "wouter";
 import { queryClient } from "@/lib/queryClient";
 import { color, font, radius, DISPLAY_AXES } from "@/design/caliber/tokens";
 import { parseDateOfBirth, isUnderMinimumAge } from "@shared/age";
+import { normalizePlayerName, MAX_PLAYER_NAME_LENGTH } from "@shared/playerName";
 import { featureFlags } from "@/lib/features";
 import { BASKETBALL_POSITIONS } from "@shared/sports-config";
 import { signupCopy } from "./landingCopy";
@@ -66,6 +69,7 @@ const help: React.CSSProperties = { fontSize: 12, color: color.fog, marginTop: 6
 export default function CaliberSignup() {
   const [, navigate] = useLocation();
 
+  const [name, setName] = useState("");
   const [position, setPosition] = useState<string>("");
   const [classYear, setClassYear] = useState<string>("");
   const [school, setSchool] = useState("");
@@ -83,8 +87,13 @@ export default function CaliberSignup() {
   const under13 = Boolean(parsedDob && isUnderMinimumAge(parsedDob));
   const dobMissing = !parsedDob;
 
+  /* Same rule the server applies (shared/playerName.ts). Only flagged once
+     something is typed, so an empty form does not open on an error. */
+  const playerName = normalizePlayerName(name);
+  const nameInvalid = name.trim().length > 0 && playerName === null;
+
   const incomplete =
-    !position || !classYear || !school.trim() || !phone.trim() || dobMissing ||
+    !playerName || !position || !classYear || !school.trim() || !phone.trim() || dobMissing ||
     !email.trim() || password.length < 8;
 
   const blocked = incomplete || under13 || busy;
@@ -132,7 +141,7 @@ export default function CaliberSignup() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          name: email.split("@")[0],
+          name: playerName,
           sport: "basketball",
           position,
           graduationYear: Number(classYear),
@@ -194,6 +203,25 @@ export default function CaliberSignup() {
         <div>
           <h1 style={{ ...display, fontSize: 32, margin: "0 0 8px" }}>{signupCopy.heading}</h1>
           <p style={{ margin: 0, fontSize: 15, color: color.fog }}>{signupCopy.subhead}</p>
+        </div>
+
+        {/* Name. Printed on the card, so it comes first. */}
+        <div>
+          <label style={label} htmlFor="name">{signupCopy.fields.name}</label>
+          <input
+            id="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            autoCapitalize="words"
+            maxLength={MAX_PLAYER_NAME_LENGTH}
+            aria-invalid={nameInvalid}
+            aria-describedby="name-help"
+            style={input}
+          />
+          <p id="name-help" style={nameInvalid ? { ...help, color: color.red } : help}>
+            {nameInvalid ? signupCopy.errors.invalidName : signupCopy.fields.nameHelp}
+          </p>
         </div>
 
         {/* 1. Position. Tap targets, not a dropdown: faster on a phone. */}

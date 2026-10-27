@@ -322,3 +322,55 @@ describe("Player goals", () => {
     expect(res.body.length).toBeGreaterThan(0);
   });
 });
+
+// ─── Name rule on POST /api/users/create-player-profile ──────────────────────
+
+describe("POST /api/users/create-player-profile validates the name", () => {
+  let cookie: string;
+  let userId: string;
+  beforeAll(async () => {
+    const auth = await registerAndLogin(request, {
+      email: `players_test_name_${TS}@caliber-test.dev`,
+    });
+    cookie = auth.cookie;
+    userId = auth.userId;
+    await request.patch("/api/auth/role").set("Cookie", cookie).send({ role: "player" });
+  });
+
+  afterAll(async () => {
+    /* By user, not by the returned id: a case that wrongly returns 201 still
+       creates a row, and this test runs against the live database. */
+    if (userId) {
+      await db.delete(players).where(eq(players.userId, userId));
+      await db.delete(users).where(eq(users.id, userId));
+    }
+  });
+
+  it("rejects a whitespace only name", async () => {
+    const res = await request
+      .post("/api/users/create-player-profile")
+      .set("Cookie", cookie)
+      .send({ name: "   ", sport: "basketball", position: "PG" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects a name with no letters", async () => {
+    const res = await request
+      .post("/api/users/create-player-profile")
+      .set("Cookie", cookie)
+      .send({ name: "1234", sport: "basketball", position: "PG" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("stores the name trimmed with inner whitespace collapsed", async () => {
+    const res = await request
+      .post("/api/users/create-player-profile")
+      .set("Cookie", cookie)
+      .send({ name: "  Test   Named  ", sport: "basketball", position: "PG" });
+
+    expect(res.status).toBe(201);
+    expect(res.body.name).toBe("Test Named");
+  });
+});

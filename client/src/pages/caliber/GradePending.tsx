@@ -5,12 +5,16 @@
  * honest options were a zero or a silhouette, and a zero reads as a judgement
  * on a player who has not been judged yet. So this shows the shape of the card
  * they are about to get, using their own rarity outline treatment, and says
- * plainly when it lands.
+ * plainly what produces it: logging a game.
+ *
+ * It used to promise film grading within 24 hours and offer a "Get notified"
+ * button wired to nothing, which said "You're on the list" without saving
+ * anything. Both buttons now go somewhere real.
  *
  * No fabricated grade, no placeholder numbers, no progress bar pretending to
  * know how far along the grading is.
  */
-import { useState } from "react";
+import { Link } from "wouter";
 import { color, font, radius, PHOTO_ASPECT, DISPLAY_AXES } from "@/design/caliber/tokens";
 import { rarityDefinition, type RarityTier } from "@shared/rarity";
 import { gradePendingCopy } from "./landingCopy";
@@ -18,10 +22,6 @@ import { gradePendingCopy } from "./landingCopy";
 export interface GradePendingProps {
   /** A new account is Rookie for 30 days, so this is almost always "rookie". */
   tier?: RarityTier;
-  /** Already opted in, for example on a revisit. */
-  notified?: boolean;
-  onGetNotified?: () => void | Promise<void>;
-  onUploadAnother?: () => void;
 }
 
 const display: React.CSSProperties = {
@@ -123,31 +123,16 @@ function Silhouette({ tier }: { tier: RarityTier }) {
   );
 }
 
-export default function GradePending({
-  tier = "rookie",
-  notified = false,
-  onGetNotified,
-  onUploadAnother,
-}: GradePendingProps) {
-  const [optedIn, setOptedIn] = useState(notified);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+const button: React.CSSProperties = {
+  display: "block",
+  textAlign: "center",
+  textDecoration: "none",
+  color: color.bone,
+  borderRadius: radius.pill,
+  fontFamily: font.body,
+};
 
-  const handleNotify = async () => {
-    if (optedIn || busy) return;
-    setBusy(true);
-    setFailed(false);
-    try {
-      await onGetNotified?.();
-      setOptedIn(true);
-    } catch {
-      // Say so rather than silently doing nothing.
-      setFailed(true);
-    } finally {
-      setBusy(false);
-    }
-  };
-
+export default function GradePending({ tier = "rookie" }: GradePendingProps) {
   return (
     <div
       style={{
@@ -176,48 +161,31 @@ export default function GradePending({
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10, width: "100%", maxWidth: 360 }}>
-        <button
-          type="button"
-          onClick={handleNotify}
-          disabled={optedIn || busy}
+        {/* /analyze is the same Log page the CALIBER nav links to. */}
+        <Link
+          href="/analyze"
           style={{
-            background: optedIn ? "transparent" : color.red,
-            color: color.bone,
-            border: optedIn ? `1px solid ${color.chalkStrong}` : "none",
-            borderRadius: radius.pill,
+            ...button,
+            background: color.red,
             padding: "14px 24px",
             fontSize: 16,
             fontWeight: 600,
-            fontFamily: font.body,
-            cursor: optedIn || busy ? "default" : "pointer",
-            opacity: busy ? 0.7 : 1,
           }}
         >
-          {optedIn ? gradePendingCopy.ctaDone : gradePendingCopy.primaryCta}
-        </button>
+          {gradePendingCopy.primaryCta}
+        </Link>
 
-        {failed && (
-          <p role="alert" style={{ margin: 0, fontSize: 13, color: color.red, textAlign: "center" }}>
-            That did not go through. Please try again.
-          </p>
-        )}
-
-        <button
-          type="button"
-          onClick={onUploadAnother}
+        <Link
+          href="/leaderboard"
           style={{
-            background: "none",
+            ...button,
             border: `1px solid ${color.chalkStrong}`,
-            color: color.bone,
-            borderRadius: radius.pill,
             padding: "12px 24px",
             fontSize: 15,
-            fontFamily: font.body,
-            cursor: "pointer",
           }}
         >
           {gradePendingCopy.secondary}
-        </button>
+        </Link>
       </div>
     </div>
   );
