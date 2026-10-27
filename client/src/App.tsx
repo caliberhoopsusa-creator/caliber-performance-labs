@@ -262,8 +262,28 @@ function AuthenticatedLogo() {
    page. */
 const CALIBER_SHELL_BACKGROUND: React.CSSProperties = { background: caliberColor.court };
 
+function AuthCheckFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="min-h-screen flex items-center justify-center px-5"
+      style={CALIBER_SHELL_BACKGROUND}
+    >
+      <div className="max-w-sm text-center space-y-4">
+        <p className="text-lg font-semibold" style={{ color: caliberColor.bone }}>
+          We could not reach Caliber.
+        </p>
+        <p className="text-sm" style={{ color: caliberColor.fog }}>
+          Check your connection and try again.
+        </p>
+        <Button onClick={onRetry}>Try again</Button>
+      </div>
+    </div>
+  );
+}
+
 function MainRouter() {
-  const { user: authUser, isLoading: authLoading } = useAuth();
+  const { user: authUser, isLoading: authLoading, isCheckFailed, retryCheck } = useAuth();
   const { data: extendedUser, isLoading: userLoading, isError: userError, refetch: refetchUser } = useExtendedUser();
   const [location] = useLocation();
   
@@ -279,6 +299,12 @@ function MainRouter() {
     );
   }
   
+  /* The check failed after its retries, so we do not know who this is. Saying
+     so beats showing a signed in player the signed out landing. */
+  if (!authUser && isCheckFailed) {
+    return <AuthCheckFailed onRetry={() => retryCheck()} />;
+  }
+
   // Not authenticated - public routes
   if (!authUser) {
     if (location === "/pricing") {

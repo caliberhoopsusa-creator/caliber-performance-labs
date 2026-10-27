@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { User } from "@shared/models/auth";
+import { shouldRetryAuthCheck } from "@/lib/authRetry";
 
 // Error messages for common auth scenarios
 const AUTH_ERROR_MESSAGES = {
@@ -107,10 +108,12 @@ export function useAuth() {
     isLoading, 
     error: fetchError,
     isError: isFetchError,
+    refetch,
   } = useQuery<User | null, AuthError>({
     queryKey: ["/api/auth/user"],
     queryFn: fetchUser,
-    retry: false,
+    // Was `retry: false`: one dropped request read as signed out.
+    retry: shouldRetryAuthCheck,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
@@ -145,6 +148,9 @@ export function useAuth() {
     isError: isFetchError || logoutMutation.isError,
     isSessionExpired,
     isNetworkError,
+    /** The sign in check itself failed, as opposed to answering "signed out". */
+    isCheckFailed: isFetchError,
+    retryCheck: refetch,
     errorMessage: authError?.message || null,
     errorType: authError?.type || null,
 
