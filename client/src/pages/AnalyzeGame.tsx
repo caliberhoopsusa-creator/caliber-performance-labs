@@ -4,6 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useCreateGame, usePlayers, usePlayer } from "@/hooks/use-basketball";
 import { insertGameSchema } from "@shared/schema";
+import { shootingSplitErrors } from "@shared/shootingSplits";
+import { toDateColumn } from "@shared/age";
+import { formatCalendarDate } from "@shared/calendarDate";
 import { useLocation, useRoute } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -251,7 +254,8 @@ function GameForm({ players, preselectedPlayerId, onSubmit, isPending, isCoach, 
     defaultValues: {
       playerId: preselectedPlayerId ? Number(preselectedPlayerId) : undefined,
       sport: sport,
-      date: new Date().toISOString().split('T')[0],
+      // Local day, not UTC: after 6pm in Montana the UTC date is tomorrow.
+      date: toDateColumn(new Date()),
       opponent: "",
       result: "W",
       minutes: 0,
@@ -335,17 +339,19 @@ function GameForm({ players, preselectedPlayerId, onSubmit, isPending, isCoach, 
 
   const position = storedPosition;
 
-  useEffect(() => {
-    if (fgMade > fgAttempted) {
-      form.setValue('fgMade', fgAttempted);
-    }
-    if (threeMade > threeAttempted) {
-      form.setValue('threeMade', threeAttempted);
-    }
-    if (ftMade > ftAttempted) {
-      form.setValue('ftMade', ftAttempted);
-    }
-  }, [fgMade, fgAttempted, threeMade, threeAttempted, ftMade, ftAttempted]);
+  /* Made above attempted used to be clamped here in an effect. Made is the
+     left hand input, so typing 7 made before 15 attempted reset it to 0 and the
+     game saved as 0/15. Now it is reported, and only after a submit attempt so
+     the error does not flash while a player is still filling the pair in. */
+  const [triedSubmit, setTriedSubmit] = useState(false);
+  const shootingErrors = shootingSplitErrors({ fgMade, fgAttempted, threeMade, threeAttempted, ftMade, ftAttempted });
+  const visibleShootingErrors = triedSubmit ? shootingErrors : {};
+
+  const submitIfValid = (data: z.infer<typeof insertGameSchema>) => {
+    setTriedSubmit(true);
+    if (Object.keys(shootingErrors).length > 0) return;
+    onSubmit(data);
+  };
 
   const fgPercent = fgAttempted > 0 ? ((fgMade / fgAttempted) * 100).toFixed(1) : '—';
   const threePercent = threeAttempted > 0 ? ((threeMade / threeAttempted) * 100).toFixed(1) : '—';
@@ -377,7 +383,7 @@ function GameForm({ players, preselectedPlayerId, onSubmit, isPending, isCoach, 
 
   return (
     <motion.form
-      onSubmit={form.handleSubmit(onSubmit)}
+      onSubmit={form.handleSubmit(submitIfValid)}
       className="space-y-6 max-w-4xl mx-auto"
       variants={containerVariants}
       initial="hidden"
@@ -496,6 +502,9 @@ function GameForm({ players, preselectedPlayerId, onSubmit, isPending, isCoach, 
                     </div>
                   </div>
                 </div>
+                {[visibleShootingErrors.fgMade, visibleShootingErrors.threeMade].filter(Boolean).map((message) => (
+                  <p key={message} className="mt-2 text-xs text-destructive" role="alert">{message}</p>
+                ))}
                 {/* Coach benefit: make it clear notes are available in Full Stats mode */}
                 <p className="mt-4 text-center text-xs text-muted-foreground">
                   Switch to <span className="font-medium text-foreground">Full Stats</span> to add coach notes and shooting splits.
@@ -561,6 +570,9 @@ function GameForm({ players, preselectedPlayerId, onSubmit, isPending, isCoach, 
                       <NumberInput label="Made" name={split.made} register={form.register} setValue={form.setValue} watch={form.watch} />
                       <NumberInput label="Attempted" name={split.att} register={form.register} setValue={form.setValue} watch={form.watch} />
                     </div>
+                    {visibleShootingErrors[split.made] && (
+                      <p className="text-xs text-destructive" role="alert">{visibleShootingErrors[split.made]}</p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -764,6 +776,11 @@ function NumberInput({ label, name, setValue, watch }: any) {
  * the report renders at its final state in a single static frame.
  */
 function ReportCardView({ game, onReset }: { game: any, onReset: () => void }) {
+  /* A player goes to their CALIBER card, where the new grade lands. The SIGNAL
+     profile page is still the right place for a coach (pivot Section 2). */
+  const { user } = useAuth();
+  const isPlayer = user?.role === 'player';
+  const profileHref = isPlayer ? `/players/${game.playerId}/caliber` : `/players/${game.playerId}`;
   const [shareOpen, setShareOpen] = useState(false);
   const [badgeShareOpen, setBadgeShareOpen] = useState(false);
   const [selectedBadge, setSelectedBadge] = useState<string | null>(null);
@@ -890,7 +907,7 @@ function ReportCardView({ game, onReset }: { game: any, onReset: () => void }) {
             {playerName}
           </h2>
           <p className="mt-2 font-mono text-data text-silver-lo">
-            vs. {game.opponent} · {new Date(game.date).toLocaleDateString()}
+            vs. {game.opponent} · {formatCalendarDate(game.date)}
           </p>
         </div>
 
@@ -1043,9 +1060,9 @@ function ReportCardView({ game, onReset }: { game: any, onReset: () => void }) {
             <Button onClick={onReset} variant="outline" className="flex-1 border-line text-foreground hover:bg-obsidian-2">
               Close Report
             </Button>
-            <Link href={`/players/${game.playerId}`} className="flex-1">
+            <Link href={profileHref} className="flex-1">
               <Button className="w-full bg-accent font-bold text-accent-foreground transition-colors hover:bg-crimson-hot">
-                View Player Profile
+                {isPlayer ? "See my card" : "View Player Profile"}
               </Button>
             </Link>
           </div>
