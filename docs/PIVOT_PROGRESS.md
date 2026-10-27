@@ -819,9 +819,9 @@ and booted; DEPLOY_BETA checks pass. Signup checked visually at 390x844.
 `/grade-pending` was NOT checked visually (needs a signed in player).
 
 Still open:
-- **The landing still promises "Upload a clip. Get your Caliber Grade in 24
-  hours."** (`landingCopy.ts` subhead, howItWorks steps 1 and 2.) Same false
-  claim; it needs a product decision, not a copy swap.
+- Landing: done in the next commit. Operator chose "both, log first": lead
+  with logging a game, name clip upload as the subscriber option. Also fixed
+  the zeroed side gutter on every landing section.
 - `/fonts/neue-machina-700.woff2` is missing from `client/public/fonts`, so
   the display face falls back. It existed before this change.
 - Operator DB cleanup: player 1262 (from 2026-09-29) and player 1264, a blank
