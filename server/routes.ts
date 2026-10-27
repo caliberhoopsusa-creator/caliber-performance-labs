@@ -17080,7 +17080,9 @@ Only respond with the JSON array, no other text.`;
       }
 
       // Verify user owns this player data
-      const userPlayerId = Number((req.user as any)?.playerId);
+      /* The session carries only { claims: { sub }, userId }, never playerId,
+         so reading it off req.user refused every player. Look it up. */
+      const userPlayerId = await getAuthedPlayerId(req);
       if (!userPlayerId || userPlayerId !== playerId) {
         return res.status(403).json({ error: 'Forbidden: Not authorized to access this player data' });
       }
@@ -17125,7 +17127,9 @@ Only respond with the JSON array, no other text.`;
       }
 
       // Verify user owns this player data
-      const userPlayerId = Number((req.user as any)?.playerId);
+      /* The session carries only { claims: { sub }, userId }, never playerId,
+         so reading it off req.user refused every player. Look it up. */
+      const userPlayerId = await getAuthedPlayerId(req);
       if (!userPlayerId || userPlayerId !== playerId) {
         return res.status(403).json({ error: 'Forbidden: Not authorized to access this player data' });
       }
@@ -17199,7 +17203,9 @@ Only respond with the JSON array, no other text.`;
       }
 
       // Verify user owns this player data
-      const userPlayerId = Number((req.user as any)?.playerId);
+      /* The session carries only { claims: { sub }, userId }, never playerId,
+         so reading it off req.user refused every player. Look it up. */
+      const userPlayerId = await getAuthedPlayerId(req);
       if (!userPlayerId || userPlayerId !== playerId) {
         return res.status(403).json({ error: 'Forbidden: Not authorized to access this player data' });
       }
@@ -17243,7 +17249,9 @@ Only respond with the JSON array, no other text.`;
       }
 
       // Verify user owns this player data
-      const userPlayerId = Number((req.user as any)?.playerId);
+      /* The session carries only { claims: { sub }, userId }, never playerId,
+         so reading it off req.user refused every player. Look it up. */
+      const userPlayerId = await getAuthedPlayerId(req);
       if (!userPlayerId || userPlayerId !== playerId) {
         return res.status(403).json({ error: 'Forbidden: Not authorized to access this player data' });
       }
@@ -17274,7 +17282,9 @@ Only respond with the JSON array, no other text.`;
       }
 
       // Verify user owns this player data
-      const userPlayerId = Number((req.user as any)?.playerId);
+      /* The session carries only { claims: { sub }, userId }, never playerId,
+         so reading it off req.user refused every player. Look it up. */
+      const userPlayerId = await getAuthedPlayerId(req);
       if (!userPlayerId || userPlayerId !== playerId) {
         return res.status(403).json({ error: 'Forbidden: Not authorized to access this player data' });
       }

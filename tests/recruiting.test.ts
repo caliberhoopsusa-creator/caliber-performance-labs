@@ -240,3 +240,55 @@ describe("GET /api/players/:id/public", () => {
     expect(res.body.player.passwordHash).toBeUndefined();
   });
 });
+
+// ─── A player's own recruiting data ──────────────────────────────────────────
+//
+// These five routes checked `(req.user as any).playerId`, which the session
+// never carries (it is `{ claims: { sub }, userId }`), so every request was a
+// 403, including a player reading their own data.
+
+describe("A player's own NCAA eligibility and event registrations", () => {
+  it("lets a player read their own event registrations", async () => {
+    const res = await request
+      .get(`/api/players/${playerId}/event-registrations`)
+      .set("Cookie", playerCookie);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+  });
+
+  it("lets a player read their own NCAA eligibility", async () => {
+    const res = await request
+      .get(`/api/players/${playerId}/ncaa-eligibility`)
+      .set("Cookie", playerCookie);
+
+    expect(res.status).toBe(200);
+  });
+
+  it("lets a player save their own NCAA eligibility", async () => {
+    const res = await request
+      .post(`/api/players/${playerId}/ncaa-eligibility`)
+      .set("Cookie", playerCookie)
+      .send({ registeredWithNcaa: true, coreCoursesCompleted: 4 });
+
+    expect([200, 201]).toContain(res.status);
+    expect(res.body.playerId).toBe(playerId);
+    expect(res.body.coreCoursesCompleted).toBe(4);
+  });
+
+  it("still refuses another account reading a player's eligibility", async () => {
+    const res = await request
+      .get(`/api/players/${playerId}/ncaa-eligibility`)
+      .set("Cookie", coachCookie);
+
+    expect(res.status).toBe(403);
+  });
+
+  it("still refuses another account reading a player's event registrations", async () => {
+    const res = await request
+      .get(`/api/players/${playerId}/event-registrations`)
+      .set("Cookie", coachCookie);
+
+    expect(res.status).toBe(403);
+  });
+});
