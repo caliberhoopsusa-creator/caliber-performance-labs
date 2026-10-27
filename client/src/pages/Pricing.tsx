@@ -47,8 +47,17 @@ export default function Pricing() {
   const [, setLocation] = useLocation();
   const [billingPeriod, setBillingPeriod] = useState<BillingPeriod>("monthly");
 
-  const { data: productsData, isLoading: productsLoading } = useQuery<{ products: Product[] }>({
+  /* One retry, not the default three: with three the page sat on skeletons
+     for several seconds and then claimed "no products" when the request had
+     actually failed. */
+  const {
+    data: productsData,
+    isLoading: productsLoading,
+    isError: productsFailed,
+    refetch: refetchProducts,
+  } = useQuery<{ products: Product[] }>({
     queryKey: ["/api/stripe/products"],
+    retry: 1,
   });
 
   const { data: subscriptionData, isLoading: subscriptionLoading } = useQuery<{ subscription: Subscription | null }>({
@@ -446,7 +455,20 @@ export default function Pricing() {
         </section>
       )}
 
-      {products.length === 0 && !productsLoading && (
+      {productsFailed && (
+        <Card className="text-center py-16 border-border/50" role="alert">
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground text-lg">
+              We could not load plans right now.
+            </p>
+            <Button variant="outline" onClick={() => refetchProducts()}>
+              Try again
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {products.length === 0 && !productsLoading && !productsFailed && (
         <Card className="text-center py-16 border-border/50">
           <CardContent>
             <div className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center mx-auto mb-4">

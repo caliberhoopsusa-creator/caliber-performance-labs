@@ -3,11 +3,15 @@
 import { Navigation } from '../components/ui/Navigation';
 import { PublicMobileNav } from '../components/ui/MobileNav';
 import { PublicFooter } from '../components/ui/PublicFooter';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function TermsPage() {
+  /* Signed in, this page sits inside the app shell, which has its own nav. The
+     public header and its "Sign In" bottom bar only make sense signed out. */
+  const { isAuthenticated } = useAuth();
   return (
     <div className="min-h-screen" style={{ background: '#080808', color: '#ffffff' }}>
-      <Navigation />
+      {!isAuthenticated && <Navigation />}
 
       <section className="pt-32 pb-24">
         <div className="container-tight max-w-3xl mx-auto px-6">
@@ -77,8 +81,8 @@ export default function TermsPage() {
         </div>
       </section>
 
-      <PublicFooter />
-      <PublicMobileNav />
+      {!isAuthenticated && <PublicFooter />}
+      {!isAuthenticated && <PublicMobileNav />}
     </div>
   );
 }
