@@ -213,13 +213,15 @@ describe("player extras flag", () => {
     "/roster", "/recruiting", "/recruiting?tab=schools", "/colleges/7",
     "/players/42",
     "/pricing", "/privacy", "/terms",
+    // Privacy controls. Must never be hidden from the player they protect.
+    "/whos-watching",
   ];
 
   const PLAYER_EXTRAS = [
     "/analytics", "/challenges", "/compare", "/grading", "/team-comparison",
     "/performance", "/workouts", "/schedule", "/players",
     "/highlights", "/reel-builder", "/canvas", "/report-card", "/video",
-    "/scout", "/teams", "/leagues", "/leagues/3", "/whos-watching",
+    "/scout", "/teams", "/leagues", "/leagues/3",
     "/recruiter-directory", "/transfer-portal", "/community", "/feed",
     "/newsfeed", "/stories", "/social-hub", "/discover/highlights",
     "/players/42/card", "/reels/42",

@@ -90,6 +90,10 @@ const PLAYER_CORE_ROUTES: readonly string[] = [
   /* The only place a player can edit their profile or upload a photo, and
      Recruiting links to it. SIGNAL styled; stays until a CALIBER editor exists. */
   "/players/:id",
+  /* The only place a player sets who sees their school, GPA, contact details
+     and recruiting status. Hiding it (8792e9b) left players with no privacy
+     controls; it stays until the CALIBER profile editor carries them. */
+  "/whos-watching",
 ];
 
 /**
@@ -122,7 +126,6 @@ export const ROLE_ROUTE_ACCESS: Record<UserRole, readonly string[]> = {
     "/teams",
     "/leagues",
     "/leagues/:id",
-    "/whos-watching",
     "/recruiter-directory",
     "/transfer-portal",
   ],
@@ -277,6 +280,7 @@ const CALIBER_SHELL_ROUTES: readonly string[] = [
   "/pricing",
   "/privacy",
   "/terms",
+  "/whos-watching",
 ];
 
 /**
